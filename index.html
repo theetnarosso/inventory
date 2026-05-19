@@ -3,62 +3,138 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Daily Inventory – Etna Rosso (Full + Apply Filters & Clean Print)</title>
+  <title>Daily Inventory - Etna Rosso</title>
   <style>
     .pulse{ animation: pulse .6s ease; }
     @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
 
-    :root{ --bg:#0f1115; --card:#151923; --ink:#e8ecf1; --muted:#9aa3b2; --accent:#f04d3a; --ok:#20c997; --warn:#ffd166; --ring: rgba(240,77,58,.35); }
+    :root{
+      --bg:#f7f5ef;
+      --panel:#ffffff;
+      --panel-soft:#fbfaf6;
+      --ink:#24272f;
+      --muted:#6b7280;
+      --line:#ded8cc;
+      --line-strong:#cfc6b7;
+      --accent:#d94b38;
+      --accent-dark:#b83425;
+      --ok:#177245;
+      --ok-bg:#e9f6ee;
+      --warn:#a86405;
+      --warn-bg:#fff4d9;
+      --danger:#b3261e;
+      --danger-bg:#fdebea;
+      --info:#2f6690;
+      --info-bg:#eaf3fa;
+      --ring:rgba(217,75,56,.22);
+      --shadow:0 12px 32px rgba(34,31,25,.08);
+    }
     *{box-sizing:border-box}
-    body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif; background:#0f1115; color:var(--ink) }
-    header{position:sticky; top:0; z-index:5; backdrop-filter: blur(12px); background:rgba(21,25,35,.85); border-bottom:1px solid #222838; padding:12px 18px; display:flex; gap:12px; align-items:center; flex-wrap:wrap}
-    header h1{font-size:18px; margin:0}
-    .pill{padding:6px 10px; border:1px solid #2a3146; border-radius:999px; color:var(--muted); display:inline-flex; gap:8px; align-items:center}
-    .container{max-width:1200px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns: 300px 1fr; gap:16px}
-    .sidebar{background:var(--card); border:1px solid #1d2231; border-radius:16px; padding:12px}
+    body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink) }
+    .app-header{position:sticky; top:0; z-index:5; backdrop-filter:blur(12px); background:rgba(255,255,255,.9); border-bottom:1px solid var(--line); box-shadow:0 2px 16px rgba(31,27,22,.05); padding:12px 18px}
+    .topbar{max-width:1320px; margin:0 auto; display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+    .brand h1{font-size:20px; line-height:1.1; margin:0 0 5px; letter-spacing:0}
+    .brand .subtitle{font-size:12px; color:var(--muted)}
+    .header-fields{display:grid; grid-template-columns:150px 120px 180px; gap:10px; align-items:end; margin-left:auto}
+    .field{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); font-weight:600}
+    .actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-start; flex:1 1 100%; max-width:none}
+    .pill{padding:6px 10px; border:1px solid var(--line); border-radius:8px; color:var(--muted); display:inline-flex; gap:8px; align-items:center; background:var(--panel)}
+    .container{max-width:1320px; margin:18px auto; padding:0 16px; display:grid; grid-template-columns: 300px minmax(0,1fr); gap:16px}
+    .sidebar{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; box-shadow:var(--shadow)}
     .content{display:flex; flex-direction:column; gap:16px}
-    .card{background:var(--card); border:1px solid #1d2231; border-radius:16px; padding:16px}
-    .section-title{font-weight:600; font-size:14px; color:#c9d1e6; margin:14px 8px 6px}
-    .unit{border:1px solid #22293a; border-radius:14px; margin:8px 0; overflow:hidden}
-    .unit summary{list-style:none; cursor:pointer; padding:12px 14px; background:#121725; display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .card{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; box-shadow:var(--shadow)}
+    .section-title{font-weight:700; font-size:13px; color:#3a3f48; margin:14px 2px 8px}
+    .unit{border:1px solid var(--line); border-radius:8px; margin:10px 0; overflow:hidden; background:var(--panel)}
+    .unit summary{list-style:none; cursor:pointer; padding:12px 14px; background:var(--panel-soft); display:flex; align-items:center; justify-content:space-between; gap:12px}
     .unit summary::-webkit-details-marker{display:none}
-    .unit .title{font-weight:600}
-    .tags{display:flex; gap:6px; flex-wrap:wrap}
-    .tag{font-size:11px; color:#c6cede; border:1px solid #27304a; padding:2px 8px; border-radius:999px}
-    button, input[type="file"]::file-selector-button{ background:#1b2233; color:#e6edf7; border:1px solid #2c3650; padding:8px 12px; border-radius:10px; cursor:pointer }
-    button:hover{border-color:#3b4666}
-    .kpi{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
-    .kpi .item{padding:10px; background:#111522; border:1px solid #232a40; border-radius:12px}
-    .kpi .item .label{font-size:12px; color:var(--muted)}
-    .kpi .item .num{font-feature-settings:"tnum"; font-variant-numeric: tabular-nums; font-size:18px; font-weight:700}
-    .kpi-area{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+    .unit .title{font-weight:700}
+    .unit-title-block{display:flex; flex-direction:column; gap:3px}
+    .unit-subtitle{font-size:12px; color:var(--muted); font-weight:500}
+    .tags{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+    .tag{font-size:11px; color:#3b414d; border:1px solid var(--line); background:#fff; padding:3px 8px; border-radius:999px; white-space:nowrap}
+    .tag.ok{color:var(--ok); border-color:#bfe4cb; background:var(--ok-bg)}
+    .tag.warn{color:var(--warn); border-color:#f2d18a; background:var(--warn-bg)}
+    .tag.danger{color:var(--danger); border-color:#f3b8b4; background:var(--danger-bg)}
+    .tag.info{color:var(--info); border-color:#bed9ea; background:var(--info-bg)}
+    button, input[type="file"]::file-selector-button{ background:#f7f4ee; color:var(--ink); border:1px solid var(--line-strong); padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:650 }
+    button:hover{border-color:#b9ad9d; background:#fff}
+    button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+    button.primary:hover{background:var(--accent-dark); border-color:var(--accent-dark)}
+    button.danger{background:var(--danger-bg); color:var(--danger); border-color:#efb7b3}
+    button.iconbtn{width:34px; min-width:34px; height:34px; padding:0; display:inline-flex; align-items:center; justify-content:center}
+    .kpi{display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:10px}
+    .kpi .item, .kpi-area .item{padding:12px; background:var(--panel-soft); border:1px solid var(--line); border-radius:8px}
+    .kpi .item .label, .kpi-area .item .label{font-size:12px; color:var(--muted)}
+    .kpi .item .num, .kpi-area .item .num{font-feature-settings:"tnum"; font-variant-numeric: tabular-nums; font-size:18px; font-weight:700}
+    .kpi-area{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px}
     table{width:100%; border-collapse:collapse}
-    th,td{padding:10px 8px; border-bottom:1px solid #21283a; font-size:13px}
-    th{color:#aeb7cb; text-align:left; background:#101526}
-    input, select{ width:100%; background:#0e1322; border:1px solid #27304a; color:#e6edf7; padding:8px 10px; border-radius:10px; outline:none }
-    input:focus, select:focus{border-color:#3a4a7a; box-shadow: 0 0 0 3px var(--ring)}
+    th,td{padding:9px 7px; border-bottom:1px solid #eee7dc; font-size:13px; vertical-align:middle}
+    th{color:#596170; text-align:left; background:#f2eee6}
+    tr.low td{background:var(--warn-bg)}
+    tr.zero td{background:var(--danger-bg)}
+    input, select, textarea{ width:100%; background:#fff; border:1px solid var(--line-strong); color:var(--ink); padding:8px 10px; border-radius:8px; outline:none; font:inherit }
+    input[type="file"]{width:auto; max-width:190px; padding:0; border:0; background:transparent; color:var(--muted)}
+    .pill input[type="file"]{max-width:170px}
+    input:focus, select:focus, textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--ring)}
+    input[type="checkbox"]{width:auto; accent-color:var(--accent)}
+    textarea{min-height:72px; resize:vertical}
     .row{display:flex; gap:10px; flex-wrap:wrap}
-    .smallbtn{padding:4px 8px; font-size:12px}
-    .sticky-tools{position:sticky; top:64px}
-    .hr{height:1px; background:#22293a; margin:12px 0}
-    .hint{font-size:11px; color:#9aa3b2}
+    .row > *{flex:1 1 120px}
+    .smallbtn{padding:6px 9px; font-size:12px}
+    .sticky-tools{position:sticky; top:96px}
+    .hr{height:1px; background:var(--line); margin:12px 0}
+    .hint{font-size:12px; color:var(--muted); line-height:1.35}
+    .workflow{display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:var(--muted); font-size:12px; margin-top:8px}
+    .workflow span{background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px 8px}
+    .toolbar-card{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+    .search-wrap{flex:1 1 300px}
+    .danger-zone{display:flex; flex-direction:column; gap:8px; padding-top:8px; border-top:1px solid var(--line)}
+    .button-row{display:flex; gap:8px; flex-wrap:wrap}
+    .button-row > *{flex:1 1 auto}
+    .area-card{padding:0}
+    .area-head{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:12px; align-items:center; background:#fff}
+    .area-head-title{font-size:16px; font-weight:800}
+    .progress{min-width:170px}
+    .progress-text{font-size:12px; color:var(--muted); text-align:right; margin-bottom:5px}
+    .progress-bar{height:7px; background:#ece5da; border-radius:999px; overflow:hidden}
+    .progress-fill{height:100%; width:0; background:var(--ok)}
+    .area-body{padding:6px 12px 12px}
+    .unit-controls{align-items:center; margin-bottom:10px}
+    .unit-controls label{display:flex; align-items:center; gap:7px; flex:0 1 170px; color:#3b414d; font-weight:650}
+    .unit-controls .save-state{flex:0 0 auto; color:var(--muted); font-size:12px}
+    .checked-time{flex:0 1 160px; min-height:36px; display:flex; align-items:center; color:#3b414d; background:#fff; border:1px solid var(--line-strong); border-radius:8px; padding:8px 10px; font-size:13px; font-weight:650}
+    .checked-time.empty{color:var(--muted); font-weight:500}
+    .table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:8px}
+    .inventory-table th:nth-child(2), .inventory-table td:nth-child(2){width:88px}
+    .inventory-table th:nth-child(3), .inventory-table td:nth-child(3){width:135px}
+    .inventory-table th:nth-child(4), .inventory-table td:nth-child(4),
+    .inventory-table th:nth-child(5), .inventory-table td:nth-child(5),
+    .inventory-table th:nth-child(6), .inventory-table td:nth-child(6){width:98px}
+    .inventory-table th:last-child, .inventory-table td:last-child{width:92px}
     /* Modal */
-    .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:50 }
-    .modal{ width:min(920px, 90vw); background:#151923; border:1px solid #1d2231; border-radius:16px; padding:16px }
-    .modal header{position:static; background:transparent; border:none; padding:0 0 8px 0; display:flex; justify-content:space-between; align-items:center}
+    .modal-backdrop{ position:fixed; inset:0; background:rgba(38,32,25,.4); display:none; align-items:center; justify-content:center; z-index:50; padding:16px }
+    .modal{ width:min(1180px, 96vw); max-height:90vh; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; box-shadow:0 24px 60px rgba(31,27,22,.25) }
+    .modal header{position:static; background:transparent; border:none; padding:0 0 8px 0; display:flex; justify-content:space-between; align-items:center; box-shadow:none}
     .modal h2{font-size:16px; margin:0}
-    .close-x{background:transparent; border:1px solid #2a3146; border-radius:8px; color:#c6cede; padding:6px 10px}
-    .twocol{display:grid; grid-template-columns:1fr 1fr; gap:12px}
-    .list{border:1px solid #232a40; border-radius:12px; padding:10px; background:#111522; max-height:50vh; overflow:auto}
-    .rowline{display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; padding:6px 0; border-bottom:1px dashed #243054}
+    .close-x{background:#fff; border:1px solid var(--line-strong); border-radius:8px; color:var(--ink); padding:6px 10px}
+    .twocol{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+    .manage-panel{min-width:0}
+    .locations-panel{grid-column:1 / -1}
+    .list{border:1px solid var(--line); border-radius:8px; padding:10px; background:var(--panel-soft); max-height:44vh; overflow:auto}
+    .rowline{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; align-items:start; padding:10px 0; border-bottom:1px dashed var(--line-strong)}
+    .rowline input{min-width:0; font-size:15px}
+    .rowline > button,
+    .rowline > div{justify-self:start}
+    .rowline > div{display:flex; gap:8px; flex-wrap:wrap}
     .rowline:last-child{border-bottom:none}
-    .mini{font-size:12px; color:#9aa3b2}
+    .mini{font-size:12px; color:var(--muted)}
 
     /* Report Card (print) */
     #reportCard{display:none}
     .report-head{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:8px}
     .report-title{font-size:18px; font-weight:700}
-    .report-meta{font-size:12px; color:#c6cede}
+    .report-meta{font-size:12px; color:var(--muted)}
+    .footer{color:var(--muted); font-size:12px; text-align:center; padding:8px}
 
     /* Print: only show the clean report */
     @media print {
@@ -69,37 +145,80 @@
       .report-title{color:black}
       .report-meta{color:#333}
     }
+    @media (max-width: 1000px){
+      .container{grid-template-columns:1fr}
+      .sticky-tools{position:static}
+      .sidebar{order:2}
+      .header-fields{grid-template-columns:repeat(3,minmax(120px,1fr)); width:100%}
+      .actions{justify-content:flex-start}
+    }
+    @media (max-width: 720px){
+      .app-header{position:static}
+      .topbar{display:block}
+      .brand{margin-bottom:10px}
+      .header-fields{grid-template-columns:1fr}
+      .actions{margin-top:10px}
+      .container{padding:0 10px; margin:12px auto}
+      .card, .sidebar{padding:12px}
+      .twocol{grid-template-columns:1fr}
+      .area-head{align-items:flex-start; flex-direction:column}
+      .progress{width:100%}
+      .progress-text{text-align:left}
+      th{position:static}
+      .inventory-table, .inventory-table thead, .inventory-table tbody, .inventory-table tr, .inventory-table td{display:block; width:100%}
+      .inventory-table thead{display:none}
+      .inventory-table tr{border-bottom:1px solid var(--line); padding:10px}
+      .inventory-table td{border:0; padding:5px 0}
+      .inventory-table td::before{content:attr(data-label); display:block; font-size:11px; color:var(--muted); margin-bottom:3px; font-weight:700}
+      .inventory-table td:last-child{display:flex; gap:8px}
+      .inventory-table td:last-child::before{display:none}
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Daily Inventory</h1>
-    <span class="pill">Date <input id="datePicker" type="date" /></span>
-    <span class="pill">Shift
-      <select id="shiftSel"><option>Open</option><option>Mid</option><option selected>Close</option></select>
-    </span>
-    <span class="pill">By <input id="byInput" placeholder="Staff name" /></span>
-    <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap">
-      <button id="pushForwardBtn">Push ➜ next day</button>
-      <button id="manageBtn">Manage Items</button>
-      <button id="printBtn">Print</button>
-      <button id="exportBtn">Export CSV</button>
-      <button id="exportJsonBtn">Export JSON</button>
-      <button id="undoBtn" title="Undo last change">Undo</button>
-      <label class="pill">Import <input id="importFile" type="file" accept=".csv,.xlsx,.xls,text/csv" /></label>
+  <header class="app-header">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Daily Inventory</h1>
+        <div class="subtitle">Etna Rosso</div>
+      </div>
+      <div class="header-fields">
+        <label class="field">Date <input id="datePicker" type="date" /></label>
+        <label class="field">Shift
+          <select id="shiftSel"><option>Open</option><option>Mid</option><option selected>Close</option></select>
+        </label>
+        <label class="field">Staff <input id="byInput" placeholder="Staff name" /></label>
+      </div>
+      <div class="actions no-print">
+        <button id="pushForwardBtn">Copy Counts to Tomorrow</button>
+        <button id="manageBtn">Manage Setup</button>
+        <button id="printBtn">Print</button>
+        <button id="exportBtn">Export CSV</button>
+        <button id="exportJsonBtn">Backup JSON</button>
+        <button id="undoBtn" title="Undo last change">Undo</button>
+        <label class="pill">Import <input id="importFile" type="file" accept=".csv,.xlsx,.xls,text/csv" /></label>
+      </div>
     </div>
   </header>
 
   <div class="container">
     <aside class="sidebar sticky-tools">
-      <div class="section-title">Filters</div>
+      <div class="section-title">Find</div>
+      <div class="card">
+        <label class="field">Search inventory
+          <input id="searchInput" placeholder="Item, area, or storage location" />
+        </label>
+      </div>
+
+      <div class="section-title">Order List</div>
       <div class="card">
         <div class="row">
-          <div><label class="hint">Qty &lt;</label><input id="lowFilter" type="number" min="0" step="1" placeholder="e.g. 3" /></div>
+          <div><label class="field">Qty below<input id="lowFilter" type="number" min="0" step="1" placeholder="e.g. 3" /></label></div>
           <div>
-            <label class="hint">Policy</label>
-            <select id="policyFilter"><option value="off">Off</option><option value="ideal">Below Ideal</option><option value="reorder">Below Reorder</option></select>
+            <label class="field">Show items
+              <select id="policyFilter"><option value="off">All matching</option><option value="ideal">Below ideal</option><option value="reorder">Below reorder</option></select>
+            </label>
           </div>
         </div>
         <div class="hr"></div>
@@ -108,18 +227,22 @@
           <label class="hint"><input id="showOnlyZeros" type="checkbox" /> Only zeros</label>
         </div>
         <div class="row" style="margin-top:12px">
-          <button id="applyFilters" class="smallbtn" style="background:#f04d3a; border-color:#f04d3a">Apply Filters & Generate List</button>
-          <button id="exportFilteredBtn" class="smallbtn">Export Filtered CSV</button>
+          <button id="applyFilters" class="smallbtn primary">Create Low Stock List</button>
+          <button id="exportFilteredBtn" class="smallbtn">Export List CSV</button>
         </div>
-        <div class="hint">Print will show only the generated list (clean view).</div>
       </div>
 
-      <div class="section-title">Quick</div>
+      <div class="section-title">Quick Actions</div>
       <div class="card">
-        <button id="markAllDone" class="smallbtn">Mark all checked</button>
-        <button id="clearToday" class="smallbtn">Clear today</button>
-        <button id="resetAll" class="smallbtn">Reset all</button>
-        <div class="hint">Use “Manage Items” to rename/remove dropdown entries.</div>
+        <div class="button-row">
+          <button id="markAllDone" class="smallbtn">Mark All Checked</button>
+          <button id="openAllBtn" class="smallbtn">Open All</button>
+          <button id="closeAllBtn" class="smallbtn">Close All</button>
+        </div>
+        <div class="danger-zone" style="margin-top:12px">
+          <button id="clearToday" class="smallbtn danger">Clear Today</button>
+          <button id="resetAll" class="smallbtn danger">Reset All Browser Data</button>
+        </div>
       </div>
 
       <div class="section-title">Waste</div>
@@ -135,7 +258,7 @@
     <main class="content" id="main">
       <div class="card kpi no-print">
         <div class="kpi">
-          <div class="item"><div class="label">Units checked</div><div class="num" id="kpiChecked">0 / 0</div></div>
+          <div class="item"><div class="label">Locations checked</div><div class="num" id="kpiChecked">0 / 0</div></div>
           <div class="item"><div class="label">Total SKUs</div><div class="num" id="kpiSkus">0</div></div>
           <div class="item"><div class="label">Zero-qty SKUs</div><div class="num" id="kpiZeros">0</div></div>
           <div class="item"><div class="label">Approx. total value</div><div class="num" id="kpiValue">$0</div></div>
@@ -144,8 +267,14 @@
 
       <div class="card kpi-area no-print" id="kpiAreas"></div>
 
-      <div class="card no-print">
-        <div class="section-title">Areas & Units</div>
+      <div class="card no-print toolbar-card">
+        <div>
+          <div class="section-title" style="margin-top:0">Areas & Storage Locations</div>
+        </div>
+        <button id="refreshBtn">Refresh Totals</button>
+      </div>
+
+      <div id="inventoryAreaList" class="no-print">
         <div id="areas"></div>
       </div>
 
@@ -153,23 +282,24 @@
       <div id="reportCard" class="card">
         <div class="report-head">
           <div>
-            <div class="report-title">Filtered Inventory List</div>
+            <div class="report-title">Order / Low Stock List</div>
             <div class="report-meta" id="reportMeta"></div>
           </div>
           <div class="no-print">
-            <button id="printNow" style="background:#f04d3a; border:1px solid #f04d3a; color:white; padding:8px 12px; border-radius:10px">Print This List</button>
+            <button id="printNow" class="primary">Print This List</button>
           </div>
         </div>
-        <table id="reportTable">
+        <table id="reportTable" class="report-table">
           <thead>
             <tr>
               <th style="width:16%">Area</th>
-              <th style="width:18%">Unit</th>
+              <th style="width:18%">Storage Location</th>
               <th style="width:24%">Item</th>
               <th style="width:8%">Qty</th>
-              <th style="width:10%">Unit</th>
+              <th style="width:10%">UOM</th>
               <th style="width:10%">Ideal</th>
               <th style="width:10%">Reorder</th>
+              <th style="width:10%">Order</th>
               <th>Notes</th>
             </tr>
           </thead>
@@ -177,7 +307,7 @@
         </table>
       </div>
 
-      <div class="footer no-print" style="color:#9aa3b2; font-size:12px; text-align:center; padding:8px">All data auto-saves in your browser. Use Export JSON/CSV for backup.</div>
+      <div class="footer no-print">Data saves in this browser. Use Backup JSON or CSV to move it between devices.</div>
     </main>
   </div>
 
@@ -185,12 +315,12 @@
   <div class="modal-backdrop" id="modalBg" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
       <header>
-        <h2 id="manageTitle">Manage Items & Units</h2>
+        <h2 id="manageTitle">Manage Setup</h2>
         <button class="close-x" id="closeModal">Close</button>
       </header>
-      <div class="mini">Rename updates dropdown memory and today's inventory. Delete affects memory and/or today (your choice).</div>
+      <div class="mini">Rename updates saved dropdowns and today's inventory. Area and storage location changes affect the selected date.</div>
       <div class="twocol" style="margin-top:10px">
-        <div>
+        <div class="manage-panel">
           <div class="section-title">Item Names</div>
           <div class="list" id="itemsList"></div>
           <div class="row" style="margin-top:8px">
@@ -198,7 +328,7 @@
             <button id="addItemBtn">Add</button>
           </div>
         </div>
-        <div>
+        <div class="manage-panel">
           <div class="section-title">Units of Measure</div>
           <div class="list" id="unitsList"></div>
           <div class="row" style="margin-top:8px">
@@ -206,7 +336,52 @@
             <button id="addUnitBtn">Add</button>
           </div>
         </div>
+        <div class="manage-panel locations-panel">
+          <div class="section-title">Areas & Storage Locations</div>
+          <div class="list" id="locationsList"></div>
+          <div class="row" style="margin-top:8px">
+            <input id="newAreaName" placeholder="Add area" />
+            <button id="addAreaBtn">Add Area</button>
+          </div>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Waste Modal -->
+  <div class="modal-backdrop" id="wasteModalBg" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wasteTitle" style="width:min(560px,94vw)">
+      <header>
+        <h2 id="wasteTitle">Log Waste</h2>
+        <button class="close-x" id="closeWasteModal">Close</button>
+      </header>
+      <form id="wasteForm">
+        <div class="mini" id="wasteItemMeta"></div>
+        <div class="row" style="margin-top:12px">
+          <label class="field">Waste quantity <input id="wasteQtyInput" type="number" min="0" step="0.01" required /></label>
+          <label class="field">Reason
+            <select id="wasteReasonSelect">
+              <option>Spoilage</option>
+              <option>Prep loss</option>
+              <option>Over-portion</option>
+              <option>Breakage</option>
+              <option>Comped</option>
+              <option>Returned</option>
+              <option>Other</option>
+            </select>
+          </label>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <label class="hint"><input id="wasteDeductCheck" type="checkbox" checked /> Deduct from current quantity</label>
+        </div>
+        <label class="field" style="margin-top:12px">Notes
+          <textarea id="wasteNotesInput" placeholder="Optional"></textarea>
+        </label>
+        <div class="button-row" style="margin-top:14px">
+          <button type="submit" class="primary">Save Waste</button>
+          <button type="button" id="cancelWasteBtn">Cancel</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -238,6 +413,23 @@ const $$ = s => Array.from(document.querySelectorAll(s));
 function todayISO(){ const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
 function currency(n){ const v = Number(n); if(!isFinite(v)) return "$0"; return v.toLocaleString(undefined,{style:"currency", currency:"USD", maximumFractionDigits:0}); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function formatCheckTime(ts, emptyLabel="Not checked yet"){
+  const n = Number(ts);
+  if(!Number.isFinite(n) || n <= 0) return emptyLabel;
+  return "Checked at " + new Date(n).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+}
+function formatCheckTimestamp(ts){
+  const n = Number(ts);
+  if(!Number.isFinite(n) || n <= 0) return "";
+  return new Date(n).toLocaleString([], {year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"});
+}
+function parseCheckTimestamp(value){
+  if(value === undefined || value === null || value === "") return null;
+  const numeric = Number(value);
+  if(Number.isFinite(numeric) && numeric > 0) return numeric;
+  const parsed = Date.parse(String(value));
+  return Number.isFinite(parsed) ? parsed : null;
+}
 
 
 // ==== Undo (in-memory per session) ====
@@ -282,7 +474,8 @@ const DEFAULT_STRUCTURE = {
 };
 const DEFAULT_UNITS = ["bottle","case","dozen","slice","portion","piece","liter","milliliter","gallon","quart","pint","fluid ounce","kilogram","gram","pound","ounce","bag","box","tray","can","jar"];
 
-const state = { date: todayISO(), shift:"Close", by:"", lowFilter:"", policyFilter:"off", hideZeros:false, showOnlyZeros:false, inventory: loadInventory() };
+const state = { date: todayISO(), shift:"Close", by:"", lowFilter:"", policyFilter:"off", hideZeros:false, showOnlyZeros:false, search:"", inventory: loadInventory() };
+let activeWasteContext = null;
 
 function loadInventory(){ try{ return JSON.parse(localStorage.getItem("etr_inventory_full_print_v1")||"{}"); }catch(e){ console.error(e); return {}; } }
 function saveInventory(){ localStorage.setItem("etr_inventory_full_print_v1", JSON.stringify(state.inventory)); }
@@ -295,15 +488,55 @@ function ensureDate(date){
     };
     saveInventory();
   }else{
-    const m = state.inventory[date].meta = state.inventory[date].meta || {};
+    const d = state.inventory[date];
+    const m = d.meta = d.meta || {};
     m.knownItems = m.knownItems || [];
     m.knownUnits = m.knownUnits || [...DEFAULT_UNITS];
-    if(!state.inventory[date].waste) state.inventory[date].waste = [];
+    if(!d.areas) d.areas = JSON.parse(JSON.stringify(DEFAULT_STRUCTURE));
+    if(!d.waste) d.waste = [];
   }
 }
 function getDateData(date){ ensureDate(date); return state.inventory[date]; }
 function getKnownItems(date){ const d = getDateData(date); return d.meta.knownItems; }
 function getKnownUnits(date){ const d = getDateData(date); return d.meta.knownUnits; }
+
+function normalizeText(s){ return String(s || "").trim().toLowerCase(); }
+function numberOrBlank(v){ const n = Number(v); return Number.isFinite(n) ? n : ""; }
+function suggestedOrderQty(it){
+  const qty = Number(it.qty || 0);
+  const target = Number.isFinite(Number(it.ideal)) && it.ideal !== "" ? Number(it.ideal) : Number(it.reorder || 0);
+  if(!Number.isFinite(target) || target <= qty) return 0;
+  return Math.max(0, target - qty);
+}
+function getItemStatus(it){
+  const qty = Number(it.qty || 0);
+  if(qty === 0) return "zero";
+  if(it.reorder !== "" && it.reorder !== undefined && Number.isFinite(Number(it.reorder)) && qty < Number(it.reorder)) return "low";
+  if(it.ideal !== "" && it.ideal !== undefined && Number.isFinite(Number(it.ideal)) && qty < Number(it.ideal)) return "low";
+  return "ok";
+}
+function getUnitStats(unit){
+  const items = unit.items || [];
+  let zeros = 0, low = 0, value = 0;
+  for(const it of items){
+    const qty = Number(it.qty || 0);
+    if(qty === 0) zeros++;
+    if(getItemStatus(it) === "low") low++;
+    const v = Number(it.value || 0);
+    if(Number.isFinite(v)) value += qty * v;
+  }
+  return {items: items.length, zeros, low, value};
+}
+function unitMatchesSearch(areaName, unitName, unit){
+  const q = normalizeText(state.search);
+  if(!q) return true;
+  if(normalizeText(areaName).includes(q) || normalizeText(unitName).includes(q)) return true;
+  return (unit.items || []).some(it =>
+    normalizeText(it.name).includes(q) ||
+    normalizeText(it.uom).includes(q) ||
+    normalizeText(it.notes).includes(q)
+  );
+}
 
 // ==== Push Forward ====
 function pushForward(){ pushUndo("Push forward to next day");
@@ -329,7 +562,7 @@ function pushForward(){ pushUndo("Push forward to next day");
 function openManageModal(){
   let bg = $("#modalBg");
   if(!bg){ // dynamic fallback
-    document.body.insertAdjacentHTML("beforeend", `<div class="modal-backdrop" id="modalBg"><div class="modal"><header><h2>Manage Items</h2><button class="close-x" id="closeModal">Close</button></header><div id="itemsList"></div></div></div>`);
+    document.body.insertAdjacentHTML("beforeend", `<div class="modal-backdrop" id="modalBg"><div class="modal"><header><h2>Manage Setup</h2><button class="close-x" id="closeModal">Close</button></header><div class="twocol"><div class="manage-panel"><div id="itemsList"></div></div><div class="manage-panel"><div id="unitsList"></div></div><div class="manage-panel locations-panel"><div id="locationsList"></div></div></div></div></div>`);
     bg = $("#modalBg");
     $("#closeModal").addEventListener("click", closeManageModal);
   }
@@ -342,14 +575,16 @@ function closeManageModal(){
   if(bg){ bg.style.display = "none"; bg.setAttribute("aria-hidden","true"); }
 }
 function renderManageLists(){
-  const itemsDiv = $("#itemsList"); const unitsDiv = $("#unitsList");
-  if(!itemsDiv || !unitsDiv) return;
-  const items = [...getKnownItems(state.date)]; const units = [...getKnownUnits(state.date)];
-  itemsDiv.innerHTML = ""; unitsDiv.innerHTML = "";
+  const itemsDiv = $("#itemsList"); const unitsDiv = $("#unitsList"); const locationsDiv = $("#locationsList");
+  if(!itemsDiv || !unitsDiv || !locationsDiv) return;
+  const items = [...getKnownItems(state.date)].sort((a,b)=>a.localeCompare(b));
+  const units = [...getKnownUnits(state.date)].sort((a,b)=>a.localeCompare(b));
+  const d = getDateData(state.date);
+  itemsDiv.innerHTML = ""; unitsDiv.innerHTML = ""; locationsDiv.innerHTML = "";
   items.forEach(name => {
     const row = document.createElement("div");
     row.className = "rowline";
-    row.innerHTML = `<input value="${escapeHtml(name)}" /><button class="smallbtn">Rename → Today</button><div><button class="smallbtn">Delete mem</button><button class="smallbtn">Delete today</button></div>`;
+    row.innerHTML = `<input value="${escapeHtml(name)}" /><button class="smallbtn">Rename</button><div><button class="smallbtn">Dropdown only</button><button class="smallbtn danger">Delete today</button></div>`;
     const [input, btnRename, btnDelMem, btnDelToday] = row.querySelectorAll("input, button");
     btnRename.addEventListener("click", ()=>{ const newName = input.value.trim(); if(!newName) return; renameItemMemory(name, newName); renameItemInToday(name, newName); renderManageLists(); renderKnownItems(); renderAll(); });
     btnDelMem.addEventListener("click", ()=>{ removeFromItemMemory(name); renderManageLists(); renderKnownItems(); });
@@ -359,12 +594,72 @@ function renderManageLists(){
   units.forEach(u => {
     const row = document.createElement("div");
     row.className = "rowline";
-    row.innerHTML = `<input value="${escapeHtml(u)}" /><button class="smallbtn">Rename → Today</button><div><button class="smallbtn">Delete mem</button><button class="smallbtn">Clear today</button></div>`;
+    row.innerHTML = `<input value="${escapeHtml(u)}" /><button class="smallbtn">Rename</button><div><button class="smallbtn">Dropdown only</button><button class="smallbtn danger">Clear today</button></div>`;
     const [input, btnRename, btnDelMem, btnClearToday] = row.querySelectorAll("input, button");
     btnRename.addEventListener("click", ()=>{ const newU = input.value.trim(); if(!newU) return; renameUnitMemory(u, newU); renameUnitInToday(u, newU); renderManageLists(); renderUnitList(); renderAll(); });
     btnDelMem.addEventListener("click", ()=>{ removeFromUnitMemory(u); renderManageLists(); renderUnitList(); });
     btnClearToday.addEventListener("click", ()=>{ if(confirm(`Clear unit "${u}" from today's rows?`)){ clearUnitInToday(u); renderAll(); } });
     unitsDiv.appendChild(row);
+  });
+  Object.entries(d.areas).forEach(([areaName, area]) => {
+    const block = document.createElement("div");
+    block.style.marginBottom = "14px";
+    const areaRow = document.createElement("div");
+    areaRow.className = "rowline";
+    areaRow.innerHTML = `<input value="${escapeHtml(areaName)}" /><div><button class="smallbtn">Rename Area</button><button class="smallbtn danger">Delete Area</button></div>`;
+    const [areaInput, areaRename, areaDelete] = areaRow.querySelectorAll("input, button");
+    areaRename.addEventListener("click", () => {
+      const newName = areaInput.value.trim();
+      if(!newName || newName === areaName) return;
+      renameArea(areaName, newName);
+      renderManageLists();
+      renderAll();
+    });
+    areaDelete.addEventListener("click", () => {
+      if(confirm(`Delete area "${areaName}" and all its storage locations for today?`)){
+        deleteArea(areaName);
+        renderManageLists();
+        renderAll();
+      }
+    });
+    block.appendChild(areaRow);
+
+    Object.keys(area.units || {}).sort((a,b)=>a.localeCompare(b)).forEach(locationName => {
+      const locRow = document.createElement("div");
+      locRow.className = "rowline";
+      locRow.innerHTML = `<input value="${escapeHtml(locationName)}" /><div><button class="smallbtn">Rename</button><button class="smallbtn danger">Delete</button></div>`;
+      const [locInput, locRename, locDelete] = locRow.querySelectorAll("input, button");
+      locRename.addEventListener("click", () => {
+        const newName = locInput.value.trim();
+        if(!newName || newName === locationName) return;
+        renameStorageLocation(areaName, locationName, newName);
+        renderManageLists();
+        renderAll();
+      });
+      locDelete.addEventListener("click", () => {
+        if(confirm(`Delete storage location "${locationName}" from "${areaName}" for today?`)){
+          deleteStorageLocation(areaName, locationName);
+          renderManageLists();
+          renderAll();
+        }
+      });
+      block.appendChild(locRow);
+    });
+
+    const addRow = document.createElement("div");
+    addRow.className = "row";
+    addRow.style.margin = "8px 0 0";
+    addRow.innerHTML = `<input placeholder="Add storage location to ${escapeHtml(areaName)}" /><button class="smallbtn">Add Location</button>`;
+    const [locInput, locAdd] = addRow.querySelectorAll("input, button");
+    locAdd.addEventListener("click", () => {
+      const name = locInput.value.trim();
+      if(!name) return;
+      addStorageLocation(areaName, name);
+      renderManageLists();
+      renderAll();
+    });
+    block.appendChild(addRow);
+    locationsDiv.appendChild(block);
   });
 }
 function removeFromItemMemory(name){ pushUndo("removeFromItemMemory"); const mem = getKnownItems(state.date); const i = mem.indexOf(name); if(i>=0) mem.splice(i,1); saveInventory(); }
@@ -376,9 +671,75 @@ function renameUnitMemory(oldU,newU){ pushUndo("renameUnitMemory"); const mem=ge
 function clearUnitInToday(u){ pushUndo("clearUnitInToday"); const d=getDateData(state.date); for(const area of Object.values(d.areas)){ for(const unit of Object.values(area.units)){ (unit.items||[]).forEach(it=>{ if(String(it.uom||"").toLowerCase()===u.toLowerCase()) it.uom=""; }); } } saveInventory(); }
 function renameUnitInToday(oldU,newU){ pushUndo("renameUnitInToday"); const d=getDateData(state.date); for(const area of Object.values(d.areas)){ for(const unit of Object.values(area.units)){ (unit.items||[]).forEach(it=>{ if(String(it.uom||"").toLowerCase()===oldU.toLowerCase()) it.uom=newU; }); } } saveInventory(); }
 
+function addItemMemory(name){
+  const clean = name.trim();
+  if(!clean) return;
+  pushUndo("addItemMemory");
+  const mem = getKnownItems(state.date);
+  if(!mem.some(x => normalizeText(x) === normalizeText(clean))) mem.push(clean);
+  saveInventory();
+  renderManageLists();
+  renderKnownItems();
+}
+function addUnitMemory(name){
+  const clean = name.trim();
+  if(!clean) return;
+  pushUndo("addUnitMemory");
+  const mem = getKnownUnits(state.date);
+  if(!mem.some(x => normalizeText(x) === normalizeText(clean))) mem.push(clean);
+  saveInventory();
+  renderManageLists();
+  renderUnitList();
+}
+function addArea(name){
+  const clean = name.trim();
+  if(!clean) return;
+  pushUndo("addArea");
+  const d = getDateData(state.date);
+  if(!d.areas[clean]) d.areas[clean] = {units:{}};
+  saveInventory();
+}
+function renameArea(oldName, newName){
+  pushUndo("renameArea");
+  const d = getDateData(state.date);
+  if(d.areas[newName] && oldName !== newName){ alert("That area already exists."); return; }
+  d.areas[newName] = d.areas[oldName];
+  delete d.areas[oldName];
+  saveInventory();
+}
+function deleteArea(areaName){
+  pushUndo("deleteArea");
+  const d = getDateData(state.date);
+  delete d.areas[areaName];
+  saveInventory();
+}
+function addStorageLocation(areaName, locationName){
+  pushUndo("addStorageLocation");
+  const d = getDateData(state.date);
+  d.areas[areaName] = d.areas[areaName] || {units:{}};
+  if(!d.areas[areaName].units[locationName]) d.areas[areaName].units[locationName] = {items:[]};
+  saveInventory();
+}
+function renameStorageLocation(areaName, oldName, newName){
+  pushUndo("renameStorageLocation");
+  const d = getDateData(state.date);
+  const units = d.areas[areaName]?.units;
+  if(!units) return;
+  if(units[newName] && oldName !== newName){ alert("That storage location already exists in this area."); return; }
+  units[newName] = units[oldName];
+  delete units[oldName];
+  saveInventory();
+}
+function deleteStorageLocation(areaName, locationName){
+  pushUndo("deleteStorageLocation");
+  const d = getDateData(state.date);
+  if(d.areas[areaName]?.units) delete d.areas[areaName].units[locationName];
+  saveInventory();
+}
+
 
 // ==== Waste helpers ====
-function addWasteEntry({area, unit, item, uom, qty, reason, by, valuePerUnit}) {
+function addWasteEntry({area, unit, item, uom, qty, reason, notes, by, valuePerUnit}) {
   pushUndo("Add waste entry");
   const d = getDateData(state.date);
   const valPU = Number(valuePerUnit) || 0;
@@ -389,12 +750,13 @@ function addWasteEntry({area, unit, item, uom, qty, reason, by, valuePerUnit}) {
     area, unit, item, uom,
     qty: q,
     reason,
+    notes: notes || "",
     valuePerUnit: valPU,
     valueTotal: q * valPU
   };
   d.waste.push(entry);
   saveInventory();
-  notifyUpdate("waste.add", {item, qty, uom, reason, area, unit});
+  notifyUpdate("waste.add", {item, qty, uom, reason, notes, area, unit});
   renderAll();
 }
 
@@ -403,7 +765,7 @@ function renderWasteMiniList(){
   const last = (d.waste||[]).slice(-5).reverse();
   const text = last.map(w => {
     const t = new Date(w.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-    return `${t} • ${w.item} • ${w.qty} ${w.uom||''} • ${w.reason} • ${currency(w.valueTotal)}`;
+    return `${t} - ${w.item} - ${w.qty} ${w.uom||''} - ${w.reason} - ${currency(w.valueTotal)}`;
   }).join("\n");
   const el = document.getElementById("wasteMiniList");
   if (el) el.textContent = text || "No waste logged today.";
@@ -411,12 +773,12 @@ function renderWasteMiniList(){
 
 function exportWasteCSV(){
   const d = getDateData(state.date);
-  const rows = [["Date","Time","By","Area","Unit","Item","Qty","UOM","Reason","Value/Unit","Value Total"]];
+  const rows = [["Date","Time","By","Area","Storage Location","Item","Qty","UOM","Reason","Notes","Value/Unit","Value Total"]];
   for (const w of (d.waste||[])) {
     const dt = new Date(w.ts);
     const day = state.date;
     const time = dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    rows.push([day, time, w.by||"", w.area||"", w.unit||"", w.item||"", w.qty||0, w.uom||"", w.reason||"", w.valuePerUnit||0, w.valueTotal||0]);
+    rows.push([day, time, w.by||"", w.area||"", w.unit||"", w.item||"", w.qty||0, w.uom||"", w.reason||"", w.notes||"", w.valuePerUnit||0, w.valueTotal||0]);
   }
   const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
   const blob = new Blob([csv],{type:"text/csv"});
@@ -425,7 +787,7 @@ function exportWasteCSV(){
 
 function printWasteReport(){
   const d = getDateData(state.date);
-  const lines = (d.waste||[]).map(w => `${w.item} — ${w.qty} ${w.uom||''} — ${w.reason} — ${currency(w.valueTotal)}`).join("\n");
+  const lines = (d.waste||[]).map(w => `${w.item} - ${w.qty} ${w.uom||''} - ${w.reason}${w.notes ? " - " + w.notes : ""} - ${currency(w.valueTotal)}`).join("\n");
   const popup = window.open("", "_blank", "width=900,height=700");
   popup.document.write(`<pre style="font-family:system-ui; white-space:pre-wrap">${state.date} — Waste Report\n\n${lines || "No waste logged."}</pre>`);
   popup.document.close();
@@ -438,6 +800,50 @@ function bindWasteButtons(){
   const btn2 = document.getElementById("printWasteBtn");
   if (btn1) btn1.onclick = exportWasteCSV;
   if (btn2) btn2.onclick = printWasteReport;
+}
+
+function openWasteModal(ctx){
+  activeWasteContext = ctx;
+  const bg = $("#wasteModalBg");
+  if(!bg) return;
+  $("#wasteItemMeta").textContent = `${ctx.itemName} in ${ctx.areaName} / ${ctx.unitName} (${ctx.uom || "unit"})`;
+  $("#wasteQtyInput").value = "1";
+  $("#wasteReasonSelect").value = "Spoilage";
+  $("#wasteDeductCheck").checked = true;
+  $("#wasteNotesInput").value = "";
+  bg.style.display = "flex";
+  bg.setAttribute("aria-hidden","false");
+  setTimeout(()=>$("#wasteQtyInput")?.focus(), 0);
+}
+function closeWasteModal(){
+  const bg = $("#wasteModalBg");
+  if(bg){ bg.style.display = "none"; bg.setAttribute("aria-hidden","true"); }
+  activeWasteContext = null;
+}
+function submitWasteForm(e){
+  e.preventDefault();
+  if(!activeWasteContext) return;
+  const qty = Number($("#wasteQtyInput").value || 0);
+  if(!Number.isFinite(qty) || qty <= 0){ alert("Enter a valid positive waste quantity."); return; }
+  const ctx = activeWasteContext;
+  if($("#wasteDeductCheck").checked){
+    const qInput = ctx.row.querySelector(".qty");
+    qInput.value = Math.max(0, Number(qInput.value || 0) - qty);
+  }
+  const saveBtn = ctx.details?.querySelector(".save");
+  if(saveBtn) saveBtn.click();
+  addWasteEntry({
+    area: ctx.areaName,
+    unit: ctx.unitName,
+    item: ctx.itemName,
+    uom: ctx.uom,
+    qty,
+    reason: $("#wasteReasonSelect").value,
+    notes: $("#wasteNotesInput").value.trim(),
+    by: state.by,
+    valuePerUnit: Number(ctx.value || 0)
+  });
+  closeWasteModal();
 }
 
 // ==== Filtering for Report ====
@@ -453,11 +859,7 @@ function rowPassesFiltersForReport(it, cfg){
   const qty = Number(it.qty||0);
   if(cfg.onlyZeros && qty !== 0) return false;
   if(cfg.hideZeros && qty === 0) return false;
-  if(Number.isFinite(cfg.low) && cfg.low>0 && qty >= cfg.low){
-    if(cfg.policy === "ideal" && Number.isFinite(it.ideal) && qty < Number(it.ideal)) return true;
-    if(cfg.policy === "reorder" && Number.isFinite(it.reorder) && qty < Number(it.reorder)) return true;
-    return false;
-  }
+  if(Number.isFinite(cfg.low) && cfg.low>0 && qty >= cfg.low) return false;
   if(cfg.policy === "ideal"){
     if(!(Number.isFinite(it.ideal) && qty < Number(it.ideal))) return false;
   } else if(cfg.policy === "reorder"){
@@ -482,6 +884,7 @@ function generateReport(){
           reorder: it.reorder!==""&&it.reorder!==undefined? Number(it.reorder): undefined,
           notes: it.notes||""
         };
+        rec.order = suggestedOrderQty(rec);
         if(rowPassesFiltersForReport(rec, cfg)){
           const tr = document.createElement("tr");
           tr.innerHTML = `
@@ -492,6 +895,7 @@ function generateReport(){
             <td>${escapeHtml(rec.uom)}</td>
             <td>${rec.ideal ?? ""}</td>
             <td>${rec.reorder ?? ""}</td>
+            <td>${rec.order || ""}</td>
             <td>${escapeHtml(rec.notes)}</td>
           `;
           tbody.appendChild(tr);
@@ -517,7 +921,7 @@ function generateReport(){
 function exportFilteredCSV(){
   const cfg = getFilterConfig();
   const d = getDateData(state.date);
-  const rows = [["Date","Area","Unit","Item","Qty","Unit of Measure","Ideal","Reorder","Notes"]];
+  const rows = [["Date","Area","Storage Location","Item","Qty","Unit of Measure","Ideal","Reorder","Suggested Order Qty","Notes"]];
   for(const [areaName, area] of Object.entries(d.areas)){
     for(const [unitName, unit] of Object.entries(area.units)){
       (unit.items||[]).forEach(it => {
@@ -527,8 +931,9 @@ function exportFilteredCSV(){
           reorder: it.reorder!==""&&it.reorder!==undefined? Number(it.reorder): undefined,
           notes: it.notes||""
         };
+        rec.order = suggestedOrderQty(rec);
         if(rowPassesFiltersForReport(rec, cfg)){
-          rows.push([state.date, areaName, unitName, rec.name, rec.qty, rec.uom, rec.ideal??"", rec.reorder??"", rec.notes]);
+          rows.push([state.date, areaName, unitName, rec.name, rec.qty, rec.uom, rec.ideal??"", rec.reorder??"", rec.order || "", rec.notes]);
         }
       });
     }
@@ -601,81 +1006,186 @@ function renderAll(){
     kpiAreas.appendChild(div);
   });
 
+  let visibleAreas = 0;
   Object.entries(d.areas).forEach(([areaName, area])=>{
-    const card = document.createElement("div"); card.className="card";
-    const h = document.createElement("div"); h.className="section-title"; h.textContent=areaName; card.appendChild(h);
-    Object.entries(area.units).forEach(([unitName, unit])=>{ card.appendChild(renderUnit(areaName, unitName, unit)); });
+    const allUnits = Object.entries(area.units || {});
+    const shownUnits = allUnits.filter(([unitName, unit]) => unitMatchesSearch(areaName, unitName, unit));
+    if(state.search && !shownUnits.length) return;
+    visibleAreas++;
+    const totalLocations = allUnits.length;
+    const checkedLocations = allUnits.filter(([,unit]) => unit.checked?.done).length;
+    const pct = totalLocations ? Math.round((checkedLocations / totalLocations) * 100) : 0;
+    const areaStats = allUnits.reduce((acc, [,unit]) => {
+      const s = getUnitStats(unit);
+      acc.items += s.items;
+      acc.low += s.low;
+      acc.zeros += s.zeros;
+      return acc;
+    }, {items:0, low:0, zeros:0});
+    const card = document.createElement("div"); card.className="card area-card";
+    const head = document.createElement("div"); head.className = "area-head";
+    head.innerHTML = `
+      <div>
+        <div class="area-head-title">${escapeHtml(areaName)}</div>
+        <div class="hint">${areaStats.items} items - ${areaStats.low} low - ${areaStats.zeros} zero</div>
+      </div>
+      <div class="progress">
+        <div class="progress-text">${checkedLocations} / ${totalLocations} locations checked</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+    card.appendChild(head);
+    const body = document.createElement("div"); body.className = "area-body";
+    shownUnits.forEach(([unitName, unit])=>{ body.appendChild(renderUnit(areaName, unitName, unit)); });
+    card.appendChild(body);
     $("#areas").appendChild(card);
   });
+  if(!visibleAreas){
+    const empty = document.createElement("div");
+    empty.className = "card";
+    empty.textContent = "No matching inventory locations.";
+    $("#areas").appendChild(empty);
+  }
 
   renderKnownItems(); renderUnitList();
   renderWasteMiniList();
   bindWasteButtons();
 }
 
+function collectUnitItems(tbody){
+  return Array.from(tbody.querySelectorAll("tr")).map(tr => {
+    const name = tr.querySelector(".name").value.trim();
+    const qty = Number(tr.querySelector(".qty").value || 0);
+    const uom = tr.querySelector(".uom").value.trim();
+    const value = tr.querySelector(".value").value.trim();
+    const ideal = tr.querySelector(".ideal").value.trim();
+    const reorder = tr.querySelector(".reorder").value.trim();
+    const notes = tr.querySelector(".notes").value.trim();
+    return {name, qty, uom, value: value===""? "": Number(value), ideal: ideal===""? "": Number(ideal), reorder: reorder===""? "": Number(reorder), notes};
+  }).filter(it=>it.name);
+}
+
+function saveUnitFromDom({unit, controls, tbody, areaName, unitName, render=false, notify=false, saveState=null}){
+  unit.items = collectUnitItems(tbody);
+  const cb = controls.querySelector('input[type="checkbox"]');
+  const wasDone = !!unit.checked?.done;
+  const previousTs = unit.checked?.ts;
+  const by = controls.querySelector(".by").value.trim() || state.by || "";
+  const done = cb.checked;
+  const ts = done ? (wasDone && previousTs ? previousTs : Date.now()) : null;
+  const shift = done ? (wasDone && unit.checked?.shift ? unit.checked.shift : state.shift || "") : "";
+  unit.checked = {done, by, shift, ts};
+  const checkedTime = controls.querySelector(".checked-time");
+  if(checkedTime){
+    checkedTime.textContent = formatCheckTime(ts);
+    checkedTime.classList.toggle("empty", !done);
+  }
+  const mem = getKnownItems(state.date), uMem = getKnownUnits(state.date);
+  unit.items.forEach(it=>{
+    if(it.name && !mem.some(x => normalizeText(x) === normalizeText(it.name))) mem.push(it.name);
+    if(it.uom && !uMem.some(x => normalizeText(x) === normalizeText(it.uom))) uMem.push(it.uom);
+  });
+  saveInventory();
+  if(saveState) saveState.textContent = "Saved";
+  if(notify) notifyUpdate('unit.save', {area: areaName, unit: unitName});
+  if(render) renderAll();
+}
+
 function renderUnit(areaName, unitName, unit){
   const details = document.createElement("details"); details.className = "unit";
   const summary = document.createElement("summary");
-  const left = document.createElement("div"); left.className="title"; left.textContent=unitName;
+  const stats = getUnitStats(unit);
+  const left = document.createElement("div"); left.className="unit-title-block";
+  left.innerHTML = `<div class="title">${escapeHtml(unitName)}</div><div class="unit-subtitle">${stats.items} items - ${currency(stats.value)}</div>`;
   const right = document.createElement("div"); right.className="tags";
-  const done = unit.checked?.done ? `<span class="tag">Checked</span>` : `<span class="tag">Not checked</span>`;
-  summary.appendChild(left); summary.appendChild(right); right.innerHTML = done;
+  const updateStatusTags = () => {
+    const done = unit.checked?.done ? `<span class="tag ok">${escapeHtml(formatCheckTime(unit.checked?.ts, "Checked"))}</span>` : `<span class="tag">Not checked</span>`;
+    right.innerHTML = done;
+    if(stats.low) right.insertAdjacentHTML("beforeend", `<span class="tag warn">${stats.low} low</span>`);
+    if(stats.zeros) right.insertAdjacentHTML("beforeend", `<span class="tag danger">${stats.zeros} zero</span>`);
+  };
+  summary.appendChild(left); summary.appendChild(right); updateStatusTags();
   details.appendChild(summary);
   const inner = document.createElement("div"); inner.style.padding="12px 14px 14px"; details.appendChild(inner);
-  const row = document.createElement("div"); row.className="row";
+  const row = document.createElement("div"); row.className="row unit-controls";
   row.innerHTML = `
     <label><input type="checkbox" ${unit.checked?.done?"checked":""}/> Mark as checked</label>
-    <span><input class="by" placeholder="By" value="${unit.checked?.by||state.by||""}"/></span>
-    <span><select class="shift"><option ${((unit.checked?.shift||state.shift)==="Open")?"selected":""}>Open</option><option ${((unit.checked?.shift||state.shift)==="Mid")?"selected":""}>Mid</option><option ${((unit.checked?.shift||state.shift)==="Close")?"selected":""}>Close</option></select></span>
+    <span><input class="by" placeholder="Staff" value="${escapeHtml(unit.checked?.by||state.by||"")}"/></span>
+    <span class="checked-time ${unit.checked?.done ? "" : "empty"}">${escapeHtml(unit.checked?.done ? formatCheckTime(unit.checked?.ts, "Checked") : "Not checked yet")}</span>
     <button class="smallbtn addRow">+ Add item</button>
-    <button class="smallbtn save">Save</button>
+    <button class="smallbtn save primary">Save</button>
+    <span class="save-state">Saved</span>
   `;
   inner.appendChild(row);
+  const wrap = document.createElement("div");
+  wrap.className = "table-wrap";
   const table = document.createElement("table");
-  table.innerHTML = `<thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Value (per unit)</th><th>Ideal</th><th>Reorder</th><th>Notes</th><th>Actions</th></tr></thead><tbody></tbody>`;
+  table.className = "inventory-table";
+  table.innerHTML = `<thead><tr><th>Item</th><th>Qty</th><th>UOM</th><th>Value</th><th>Ideal</th><th>Reorder</th><th>Notes</th><th>Actions</th></tr></thead><tbody></tbody>`;
   const tbody = table.querySelector("tbody");
-  (unit.items||[]).forEach(it=> tbody.appendChild(renderRow(it)));
-  inner.appendChild(table);
+  (unit.items||[]).forEach(it=> tbody.appendChild(renderRow(it, areaName, unitName)));
+  wrap.appendChild(table);
+  inner.appendChild(wrap);
 
-  row.querySelector(".addRow").addEventListener("click", ()=> tbody.appendChild(renderRow({name:"", qty:0, uom:"", value:"", ideal:"", reorder:"", notes:""})));
-  row.querySelector(".save").addEventListener("click", ()=>{ pushUndo("Save unit items");
-    unit.items = Array.from(tbody.querySelectorAll("tr")).map(tr => {
-      const name = tr.querySelector(".name").value.trim();
-      const qty = Number(tr.querySelector(".qty").value || 0);
-      const uom = tr.querySelector(".uom").value.trim();
-      const value = tr.querySelector(".value").value.trim();
-      const ideal = tr.querySelector(".ideal").value.trim();
-      const reorder = tr.querySelector(".reorder").value.trim();
-      const notes = tr.querySelector(".notes").value.trim();
-      return {name, qty, uom, value: value===""? "": Number(value), ideal: ideal===""? "": Number(ideal), reorder: reorder===""? "": Number(reorder), notes};
-    }).filter(it=>it.name);
-    const cb = row.querySelector('input[type="checkbox"]');
-    const by = row.querySelector(".by").value.trim() || state.by || "";
-    const shift = row.querySelector(".shift").value;
-    unit.checked = {done: cb.checked, by, shift, ts: Date.now()};
-    const mem = getKnownItems(state.date), uMem = getKnownUnits(state.date);
-    unit.items.forEach(it=>{ if(it.name && !mem.includes(it.name)) mem.push(it.name); if(it.uom && !uMem.includes(it.uom)) uMem.push(it.uom); });
-    saveInventory();
-    notifyUpdate('unit.save', {area: areaName, unit: unitName});
-    renderAll();
+  const saveState = row.querySelector(".save-state");
+  let autosaveTimer = null;
+  let undoCaptured = false;
+  const scheduleSave = () => {
+    if(!undoCaptured){ pushUndo("Edit unit items"); undoCaptured = true; }
+    saveState.textContent = "Saving...";
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(() => {
+      saveUnitFromDom({unit, controls: row, tbody, areaName, unitName, saveState});
+    }, 700);
+  };
+
+  row.querySelector(".addRow").addEventListener("click", ()=>{
+    tbody.appendChild(renderRow({name:"", qty:0, uom:"", value:"", ideal:"", reorder:"", notes:""}, areaName, unitName));
+    if(!undoCaptured){ pushUndo("Edit unit items"); undoCaptured = true; }
+    saveState.textContent = "Unsaved changes";
+  });
+  row.querySelector(".save").addEventListener("click", ()=>{
+    clearTimeout(autosaveTimer);
+    if(!undoCaptured) pushUndo("Save unit items");
+    saveUnitFromDom({unit, controls: row, tbody, areaName, unitName, render:true, notify:true, saveState});
+  });
+  inner.addEventListener("input", e => {
+    if(e.target.matches('input[type="checkbox"]')) return;
+    if(e.target.matches("input") || e.target.tagName === "TBODY") scheduleSave();
+  });
+  inner.addEventListener("change", e => {
+    if(e.target.matches('input[type="checkbox"]')){
+      if(!undoCaptured){ pushUndo("Check storage location"); undoCaptured = true; }
+      clearTimeout(autosaveTimer);
+      saveUnitFromDom({unit, controls: row, tbody, areaName, unitName, saveState});
+      updateStatusTags();
+      return;
+    }
+    if(e.target.matches("input") || e.target.tagName === "TBODY") scheduleSave();
   });
 
   return details;
 }
-function renderRow(it){
+function renderRow(it, areaName="", unitName=""){
   const tr=document.createElement("tr");
+  const status = getItemStatus(it);
+  if(status === "zero") tr.className = "zero";
+  if(status === "low") tr.className = "low";
   tr.innerHTML=`
-    <td><input class="name" list="known-list" value="${it.name||""}" placeholder="Item name"/></td>
-    <td><input class="qty" type="number" min="0" step="1" value="${Number(it.qty)||0}"/></td>
-    <td><input class="uom" list="unit-list" value="${it.uom||""}" placeholder="e.g., bottle"/></td>
-    <td><input class="value" type="number" min="0" step="0.01" value="${it.value!==undefined&&it.value!==""?it.value:""}"/></td>
-    <td><input class="ideal" type="number" min="0" step="1" value="${it.ideal!==undefined&&it.ideal!==""?it.ideal:""}"/></td>
-    <td><input class="reorder" type="number" min="0" step="1" value="${it.reorder!==undefined&&it.reorder!==""?it.reorder:""}"/></td>
-    <td><input class="notes" value="${it.notes||""}" placeholder="Note"/></td>
-    <td><button class="smallbtn waste">Waste</button> <button class="smallbtn del">Delete</button></td>
+    <td data-label="Item"><input class="name" list="known-list" value="${escapeHtml(it.name||"")}" placeholder="Item name"/></td>
+    <td data-label="Qty"><input class="qty" type="number" min="0" step="1" value="${Number(it.qty)||0}"/></td>
+    <td data-label="UOM"><input class="uom" list="unit-list" value="${escapeHtml(it.uom||"")}" placeholder="bottle"/></td>
+    <td data-label="Value"><input class="value" type="number" min="0" step="0.01" value="${it.value!==undefined&&it.value!==""?it.value:""}"/></td>
+    <td data-label="Ideal"><input class="ideal" type="number" min="0" step="1" value="${it.ideal!==undefined&&it.ideal!==""?it.ideal:""}"/></td>
+    <td data-label="Reorder"><input class="reorder" type="number" min="0" step="1" value="${it.reorder!==undefined&&it.reorder!==""?it.reorder:""}"/></td>
+    <td data-label="Notes"><input class="notes" value="${escapeHtml(it.notes||"")}" placeholder="Note"/></td>
+    <td data-label="Actions"><button class="smallbtn waste">Waste</button> <button class="smallbtn del danger">Delete</button></td>
   `;
-  tr.querySelector(".del").addEventListener("click", ()=> tr.remove());
-  // Waste handler
+  tr.querySelector(".del").addEventListener("click", ()=>{
+    const tbody = tr.parentElement;
+    tr.remove();
+    if(tbody) tbody.dispatchEvent(new Event("input", {bubbles:true}));
+  });
   const wasteBtn = tr.querySelector(".waste");
   if (wasteBtn){
     wasteBtn.addEventListener("click", ()=>{
@@ -683,37 +1193,8 @@ function renderRow(it){
       if(!name){ alert("Enter item name first."); return; }
       const uom = tr.querySelector(".uom").value.trim();
       const value = tr.querySelector(".value").value.trim();
-      const qtyStr = prompt(`Waste qty for "${name}" (${uom || 'unit'})?`, "1");
-      if (qtyStr === null) return;
-      const qty = Number(qtyStr);
-      if (!Number.isFinite(qty) || qty <= 0) { alert("Enter a valid positive number"); return; }
-      const reason = prompt('Reason? (Spoilage, Prep loss, Over-portion, Breakage, Comped, Returned, Other)', 'Spoilage') || 'Other';
-      // Optional subtract from current qty
-      if (confirm("Also deduct this from current item qty?")) {
-        const qInput = tr.querySelector(".qty");
-        qInput.value = Math.max(0, Number(qInput.value||0) - qty);
-      }
-      // Auto-save the updated quantity so it persists immediately
-      try {
-        const unitCard = tr.closest("details");
-        const saveBtn = unitCard ? unitCard.querySelector(".save") : null;
-        if (saveBtn) saveBtn.click();
-      } catch (e) { console.warn("Auto-save after deduct failed", e); }
-      // Find context: unit & area
-      const unitCard = tr.closest("details");
-      const unitName = unitCard?.querySelector(".title")?.textContent || "Unit";
-      const areaCard = tr.closest(".card");
-      const areaName = areaCard?.querySelector(".section-title")?.textContent || "Area";
-      addWasteEntry({
-        area: areaName,
-        unit: unitName,
-        item: name,
-        uom,
-        qty,
-        reason,
-        by: state.by,
-        valuePerUnit: Number(value||0)
-      });
+      const details = tr.closest("details");
+      openWasteModal({row: tr, details, areaName, unitName, itemName: name, uom, value});
     });
   }
 
@@ -731,6 +1212,7 @@ function setHeaderBindings(){
     $("#datePicker").addEventListener("change", e=>{ state.date = e.target.value || todayISO(); renderAll(); });
     $("#shiftSel").addEventListener("change", e=> state.shift=e.target.value);
     $("#byInput").addEventListener("input", e=> state.by=e.target.value);
+    $("#searchInput").addEventListener("input", e=>{ state.search = e.target.value; renderAll(); });
     $("#printBtn").addEventListener("click", ()=> window.print());
     $("#printNow").addEventListener("click", ()=> window.print());
     $("#exportBtn").addEventListener("click", exportCSV);
@@ -738,14 +1220,40 @@ function setHeaderBindings(){
     $("#pushForwardBtn").addEventListener("click", pushForward);
     $("#manageBtn").addEventListener("click", openManageModal);
     $("#closeModal").addEventListener("click", closeManageModal);
+    $("#closeWasteModal").addEventListener("click", closeWasteModal);
+    $("#cancelWasteBtn").addEventListener("click", closeWasteModal);
+    $("#wasteForm").addEventListener("submit", submitWasteForm);
     $("#importFile").addEventListener("change", importFile);
     $("#lowFilter").addEventListener("input", e=>{ state.lowFilter = e.target.value; });
     $("#policyFilter").addEventListener("change", e=>{ state.policyFilter = e.target.value; });
-    $("#hideZeros").addEventListener("change", e=>{ state.hideZeros = e.target.checked; });
-    $("#showOnlyZeros").addEventListener("change", e=>{ state.showOnlyZeros = e.target.checked; });
+    $("#hideZeros").addEventListener("change", e=>{
+      state.hideZeros = e.target.checked;
+      if(e.target.checked){ $("#showOnlyZeros").checked = false; state.showOnlyZeros = false; }
+    });
+    $("#showOnlyZeros").addEventListener("change", e=>{
+      state.showOnlyZeros = e.target.checked;
+      if(e.target.checked){ $("#hideZeros").checked = false; state.hideZeros = false; }
+    });
     $("#applyFilters").addEventListener("click", generateReport);
     $("#exportFilteredBtn").addEventListener("click", exportFilteredCSV);
     $("#markAllDone").addEventListener("click", ()=> markAllDone());
+    $("#refreshBtn").addEventListener("click", renderAll);
+    $("#openAllBtn").addEventListener("click", ()=> $$("details.unit").forEach(d => d.open = true));
+    $("#closeAllBtn").addEventListener("click", ()=> $$("details.unit").forEach(d => d.open = false));
+    $("#addItemBtn").addEventListener("click", ()=>{
+      addItemMemory($("#newItemName").value);
+      $("#newItemName").value = "";
+    });
+    $("#addUnitBtn").addEventListener("click", ()=>{
+      addUnitMemory($("#newUnitName").value);
+      $("#newUnitName").value = "";
+    });
+    $("#addAreaBtn").addEventListener("click", ()=>{
+      addArea($("#newAreaName").value);
+      $("#newAreaName").value = "";
+      renderManageLists();
+      renderAll();
+    });
     $("#clearToday").addEventListener("click", ()=> { if(confirm("Clear today’s entries?")) { pushUndo("Clear today"); state.inventory[state.date] = null; delete state.inventory[state.date]; saveInventory(); notifyUpdate("clear.today", {}); renderAll(); $("#reportCard").style.display="none"; }});
     $("#resetAll").addEventListener("click", ()=> { if(confirm("Delete ALL inventory data in this browser?")) { pushUndo("Reset all"); state.inventory = {}; saveInventory(); notifyUpdate("reset.all", {}); renderAll(); $("#reportCard").style.display="none"; }});
   }catch(err){
@@ -761,15 +1269,15 @@ document.addEventListener("DOMContentLoaded", ()=>{
 // === CSV/JSON helpers ===
 function exportCSV(){
   const d = getDateData(state.date);
-  const rows = [["Date","Area","Unit","Item","Qty","Unit of Measure","Value (per unit)","Ideal","Reorder","Notes","Done","By","Shift","Timestamp"]];
+  const rows = [["Date","Area","Storage Location","Item","Qty","Unit of Measure","Value (per unit)","Ideal","Reorder","Notes","Done","By","Shift","Checked At"]];
   for(const [areaName, area] of Object.entries(d.areas)){
     for(const [unitName, unit] of Object.entries(area.units)){
       const meta = unit.checked || {};
       if(!unit.items.length){
-        rows.push([state.date, areaName, unitName, "", "", "", "", "", "", "", meta.done?"Yes":"No", meta.by||"", meta.shift||"", meta.ts||""]);
+        rows.push([state.date, areaName, unitName, "", "", "", "", "", "", "", meta.done?"Yes":"No", meta.by||"", meta.shift||"", formatCheckTimestamp(meta.ts)]);
       }else{
         for(const it of unit.items){
-          rows.push([state.date, areaName, unitName, it.name||"", it.qty??"", it.uom||"", it.value??"", it.ideal??"", it.reorder??"", it.notes??"", meta.done?"Yes":"No", meta.by||"", meta.shift||"", meta.ts||""]);
+          rows.push([state.date, areaName, unitName, it.name||"", it.qty??"", it.uom||"", it.value??"", it.ideal??"", it.reorder??"", it.notes??"", meta.done?"Yes":"No", meta.by||"", meta.shift||"", formatCheckTimestamp(meta.ts)]);
         }
       }
     }
@@ -809,20 +1317,22 @@ function importCSV(text){
   importRows(rows);
 }
 function importRows(rows){ pushUndo("Import rows");
+  if(!rows || !rows.length){ alert("No rows found in that file."); return; }
   const hdr = rows[0].map(h => h.trim().toLowerCase());
   const idx = {
     date: hdr.indexOf("date"),
     area: hdr.indexOf("area"),
-    unit: hdr.indexOf("unit"),
+    unit: (()=>{ let i = hdr.indexOf("storage location"); if(i<0) i = hdr.indexOf("location"); if(i<0) i = hdr.indexOf("unit"); return i; })(),
     item: hdr.indexOf("item"),
     qty: hdr.indexOf("qty"),
     uom: (()=>{ let i = hdr.indexOf("unit of measure"); if(i<0) i = hdr.indexOf("unit"); if(i<0) i = hdr.indexOf("uom"); return i; })(),
-    value: hdr.indexOf("value"),
+    value: (()=>{ let i = hdr.indexOf("value (per unit)"); if(i<0) i = hdr.indexOf("value"); return i; })(),
     ideal: hdr.indexOf("ideal"),
     reorder: hdr.indexOf("reorder"),
     notes: hdr.indexOf("notes"),
     by: hdr.indexOf("by"),
     shift: hdr.indexOf("shift"),
+    checkedAt: (()=>{ let i = hdr.indexOf("checked at"); if(i<0) i = hdr.indexOf("timestamp"); return i; })(),
     done: hdr.indexOf("done")
   };
   const date = state.date;
@@ -850,6 +1360,7 @@ function importRows(rows){ pushUndo("Import rows");
     if(idx.done>=0){ const doneStr = String(r[idx.done]||"").toLowerCase(); const done = ["yes","y","true","1"].includes(doneStr); unit.checked = unit.checked || {}; unit.checked.done = done; }
     if(idx.by>=0){ unit.checked = unit.checked || {}; unit.checked.by = r[idx.by]; }
     if(idx.shift>=0){ unit.checked = unit.checked || {}; unit.checked.shift = r[idx.shift]; }
+    if(idx.checkedAt>=0){ unit.checked = unit.checked || {}; unit.checked.ts = parseCheckTimestamp(r[idx.checkedAt]); }
     const mem = getKnownItems(date); if(!mem.includes(itemName)) mem.push(itemName);
     const unitsMem = getKnownUnits(date); if(uom && !unitsMem.includes(uom)) unitsMem.push(uom);
   }
